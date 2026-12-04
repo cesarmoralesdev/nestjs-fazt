@@ -15,12 +15,17 @@ export class PrismaService
     const connectionString = configService.getOrThrow<string>('DATABASE_URL');
     const pool = new Pool({
       connectionString,
+      keepAlive: true,
       ssl: {
         rejectUnauthorized: false,
       },
     });
-    const adapter = new PrismaPg(pool);
 
+    pool.on('error', (err) => {
+      console.error('PG Pool error:', err);
+    });
+
+    const adapter = new PrismaPg(pool);
     super({ adapter });
     this.pool = pool;
   }
